@@ -9,7 +9,7 @@ import {
   clearAgendaTimers
 } from './agenda.js';
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbwVehrPLZ4k44hCeLV_dKEV8Q8pkSZXm-v1GAzXc_QA-hJegYPbdwudOo4sz3dJg8JLOw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyA9VOXsXKTwPbxBoddQlUVmhKKL26usj81WyM6onRX6Lu3JecrmWsqaTPcXCf0-sks6g/exec';
 const STORAGE_KEY = 'raices_group_key';
 
 /** @type {import('./agenda.js').CalendarEvent[]} */
