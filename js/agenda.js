@@ -137,7 +137,7 @@ export function renderSpotlightInto(containerId, events, filterKey) {
     </div>
   `;
 
-  function updateCountdown() {
+ function updateCountdown() {
     const diff = firstStart.getTime() - Date.now();
     const cdEl = document.getElementById(cdId);
     if (!cdEl) return;
@@ -151,14 +151,19 @@ export function renderSpotlightInto(containerId, events, filterKey) {
     const hours = Math.floor((diff % 86400000) / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
 
-    const dayLbl = days === 1 ? 'Día' : 'Días';
-    const hourLbl = hours === 1 ? 'Hora' : 'Horas';
+    const parts = [];
+    if (days > 0) {
+      parts.push(`<div class="cd-box"><span class="cd-num">${days}</span><span class="cd-lbl">${days === 1 ? 'Día' : 'Días'}</span></div>`);
+    }
+    if (hours > 0) {
+      parts.push(`<div class="cd-box"><span class="cd-num">${hours}</span><span class="cd-lbl">${hours === 1 ? 'Hora' : 'Horas'}</span></div>`);
+    }
+    if (mins > 0 || parts.length === 0) {
+      const minText = mins === 0 ? '< 1' : String(mins);
+      parts.push(`<div class="cd-box"><span class="cd-num">${minText}</span><span class="cd-lbl">Min</span></div>`);
+    }
 
-    cdEl.innerHTML = `
-      <div class="cd-box"><span class="cd-num">${days}</span><span class="cd-lbl">${dayLbl}</span></div>
-      <div class="cd-box"><span class="cd-num">${hours}</span><span class="cd-lbl">${hourLbl}</span></div>
-      <div class="cd-box"><span class="cd-num">${mins}</span><span class="cd-lbl">Min</span></div>
-    `;
+    cdEl.innerHTML = parts.join('');
   }
 
   updateCountdown();
@@ -198,9 +203,6 @@ export function renderEventsList(containerId, events) {
 
     const itemsHtml = dayEvents.map(ev => {
       const cleanDesc = ev.description ? formatDescription(ev.description) : '';
-      const mapsUrl = ev.location
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}`
-        : '';
 
       return `
         <div class="event-subitem">
@@ -210,7 +212,7 @@ export function renderEventsList(containerId, events) {
           </div>
           <div class="event-time">${formatTimeRange(ev)}</div>
           ${cleanDesc ? `<div class="event-desc">${cleanDesc}</div>` : ''}
-          ${mapsUrl ? `<a class="maps-btn" href="${mapsUrl}" target="_blank" rel="noopener">📍 Cómo llegar (${escapeHtml(ev.location)})</a>` : ''}
+          ${ev.location ? `<div class="event-location">📍 ${escapeHtml(ev.location)}</div>` : ''}
         </div>
       `;
     }).join('');

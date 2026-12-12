@@ -1,6 +1,7 @@
 // @ts-check
 
 import { startConfetti, burstConfetti } from './confetti.js';
+import { renderResources } from './resources.js';
 import {
   CATEGORIES,
   detectCategory,
@@ -18,6 +19,8 @@ let allEvents = [];
 let activeTab = null;
 /** @type {any} */
 let deferredPrompt = null;
+/** @type {import('./resources.js').ResourceItem[]} */
+let allResources = [];
 
 // === 1. SERVICE WORKER + INSTALACIÓN PWA ===
 if ('serviceWorker' in navigator) {
@@ -70,16 +73,30 @@ function switchTab(tab) {
 
   const viewInicio = document.getElementById('view-inicio');
   const viewAgenda = document.getElementById('view-agenda');
+  const viewRecursos = document.getElementById('view-recursos');
 
   if (tab === 'inicio') {
     viewInicio?.classList.add('active');
     viewAgenda?.classList.remove('active');
+    viewRecursos?.classList.remove('active');
     playEnterAnim(viewInicio);
     renderSpotlightInto('home-spotlight', allEvents, 'todos');
     return;
   }
 
+  if (tab === 'recursos') {
+    viewInicio?.classList.remove('active');
+    viewAgenda?.classList.remove('active');
+    viewRecursos?.classList.add('active');
+    const scrollEl = document.getElementById('recursos-scroll');
+    if (scrollEl) scrollEl.scrollTop = 0;
+    playEnterAnim(document.querySelector('#view-recursos .container'));
+    renderResources('recursos-list', allResources);
+    return;
+  }
+
   viewInicio?.classList.remove('active');
+  viewRecursos?.classList.remove('active');
   viewAgenda?.classList.add('active');
 
   const categoryKey = /** @type {import('./agenda.js').EventCategory} */ (tab);
@@ -112,16 +129,6 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
       const rect = btn.getBoundingClientRect();
       burstConfetti(rect.left + rect.width / 2, rect.top);
     }
-    switchTab(tab);
-  });
-});
-
-document.querySelectorAll('.nav-card').forEach(card => {
-  card.addEventListener('click', () => {
-    const tab = /** @type {HTMLElement} */ (card).dataset.go;
-    if (!tab) return;
-    const rect = card.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
     switchTab(tab);
   });
 });
@@ -164,6 +171,7 @@ async function tryLogin(key, isAuto = false) {
       category: detectCategory(ev.title)
     }));
 
+    allResources = data.resources || [];
     renderNotices(data.notices);
 
     gate?.classList.add('hidden');

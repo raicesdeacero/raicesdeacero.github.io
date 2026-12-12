@@ -57,27 +57,22 @@
             <div id="notices-container" class="notices-container" hidden></div>
             <button id="install-btn" class="install-banner">📲 Instalar App de Raíces de Acero</button>
             <div id="home-spotlight"></div>
+            <div class="calendar-sync">
+            <a
+              class="sync-btn"
+              href="https://calendar.google.com/calendar/r?cid=carnavalcarrion@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              📅 Añadir a Google Calendar
+            </a>
+            <a
+              class="sync-btn"
+              href="webcal://calendar.google.com/calendar/ical/carnavalcarrion@gmail.com/public/basic.ics"
+            >
+              🍎 Añadir en iPhone / Otros
+            </a>
           </div>
-        </div>
-
-        <div class="section">
-          <h2 class="section-title">Accesos rápidos</h2>
-          <div class="nav-grid">
-            <button class="nav-card" data-go="ensayo">
-              <span class="nav-icon">💃🏽</span>
-              <span class="nav-name">Ensayos</span>
-              <span class="nav-desc">Fechas y horarios</span>
-            </button>
-            <button class="nav-card" data-go="taller">
-              <span class="nav-icon">✂️</span>
-              <span class="nav-name">Talleres</span>
-              <span class="nav-desc">Turnos y materiales</span>
-            </button>
-            <button class="nav-card" data-go="evento">
-              <span class="nav-icon">🎭</span>
-              <span class="nav-name">Eventos</span>
-              <span class="nav-desc">Desfiles y eventos</span>
-            </button>
           </div>
         </div>
 
@@ -94,25 +89,17 @@
       <main class="scroll-area" id="agenda-scroll">
         <div class="container">
           <div id="agenda-spotlight"></div>
-
-          <div class="calendar-sync">
-            <a
-              class="sync-btn"
-              href="https://calendar.google.com/calendar/r?cid=TU_CORREO%40gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              📅 Añadir a Google Calendar
-            </a>
-            <a
-              class="sync-btn"
-              href="webcal://calendar.google.com/calendar/ical/TU_CORREO%40gmail.com/public/basic.ics"
-            >
-              🍎 Añadir en iPhone / Otros
-            </a>
-          </div>
-
           <div id="events" class="events-list"></div>
+        </div>
+      </main>
+    </section>
+    <section id="view-recursos" class="view">
+      <header class="page-header">
+        <h1>RECURSOS</h1>
+      </header>
+      <main class="scroll-area" id="recursos-scroll">
+        <div class="container">
+          <div id="recursos-list" class="resources-wrapper"></div>
         </div>
       </main>
     </section>
@@ -122,6 +109,7 @@
     <button class="nav-tab active" data-tab="inicio"><span class="tab-icon">🏠</span><span>Inicio</span></button>
     <button class="nav-tab" data-tab="ensayo"><span class="tab-icon">💃🏽</span><span>Ensayos</span></button>
     <button class="nav-tab" data-tab="taller"><span class="tab-icon">✂️</span><span>Talleres</span></button>
+    <button class="nav-tab" data-tab="recursos"><span class="tab-icon">🎵</span><span>Recursos</span></button>
     <button class="nav-tab" data-tab="evento"><span class="tab-icon">🎭</span><span>Eventos</span></button>
   </nav>
 
