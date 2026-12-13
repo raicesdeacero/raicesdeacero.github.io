@@ -109,8 +109,10 @@ export function renderSpotlightInto(containerId, events, filterKey) {
 
   const firstStart = new Date(upcoming[0].start);
   const targetDayKey = firstStart.toDateString();
+  const isToday = targetDayKey === now.toDateString();
   const sameDayEvents = upcoming.filter(ev => new Date(ev.start).toDateString() === targetDayKey);
   const fullDate = firstStart.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateLabel = fullDate.charAt(0).toUpperCase() + fullDate.slice(1);
 
   const itemsHtml = sameDayEvents.map(ev => {
     const s = new Date(ev.start);
@@ -130,7 +132,10 @@ export function renderSpotlightInto(containerId, events, filterKey) {
     <div class="spotlight">
       <div class="spotlight-top">
         <span class="spotlight-label">${getSpotlightLabel(filterKey, sameDayEvents.length)}</span>
-        <span class="spotlight-date">${fullDate.charAt(0).toUpperCase() + fullDate.slice(1)}</span>
+        <span class="spotlight-date">
+          ${isToday ? '<span class="today-badge">HOY</span>' : ''}
+          <span>${dateLabel}</span>
+        </span>
       </div>
       <div class="spotlight-items">${itemsHtml}</div>
       <div class="countdown" id="${cdId}"></div>

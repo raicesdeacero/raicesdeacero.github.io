@@ -12,6 +12,7 @@ import {
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyA9VOXsXKTwPbxBoddQlUVmhKKL26usj81WyM6onRX6Lu3JecrmWsqaTPcXCf0-sks6g/exec';
 const STORAGE_KEY = 'raices_group_key';
+const DISMISSED_NOTICES_KEY = 'raices_dismissed_notices';
 
 /** @type {import('./agenda.js').CalendarEvent[]} */
 let allEvents = [];
@@ -202,6 +203,60 @@ if (savedKey) {
   tryLogin(savedKey, true);
 }
 
+/** @param {{ text: string; type: 'urgente' | 'info' }} notice */
+function getNoticeId(notice) {
+  return `${notice.type}:${notice.text.trim()}`;
+}
+
+/** @returns {Set<string>} */
+function getDismissedNotices() {
+  try {
+    const raw = localStorage.getItem(DISMISSED_NOTICES_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** @param {Set<string>} ids */
+function saveDismissedNotices(ids) {
+  try {
+    localStorage.setItem(DISMISSED_NOTICES_KEY, JSON.stringify([...ids]));
+  } catch {}
+}
+
+/**
+ * @param {{ text: string; type: 'urgente' | 'info' }} notice
+ * @param {() => void} [onClose]
+ */
+function createNoticeBanner(notice, onClose) {
+  const banner = document.createElement('div');
+  banner.className = `notice-banner is-${notice.type}`;
+  banner.setAttribute('role', onClose ? 'alert' : 'note');
+
+  const iconEl = document.createElement('span');
+  iconEl.className = 'notice-icon';
+  iconEl.textContent = notice.type === 'urgente' ? '⚠️' : '📢';
+
+  const textEl = document.createElement('span');
+  textEl.className = 'notice-text';
+  textEl.textContent = notice.text;
+
+  banner.append(iconEl, textEl);
+
+  if (onClose) {
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'notice-close';
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Cerrar aviso');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', onClose);
+    banner.appendChild(closeBtn);
+  }
+
+  return banner;
+}
+
 /**
  * @param {Array<{ text: string; type: 'urgente' | 'info' }> | undefined} notices
  */
@@ -211,41 +266,62 @@ function renderNotices(notices) {
 
   container.replaceChildren();
 
-  if (!notices || !notices.length) {
+  const validNotices = (notices || []).filter(n => n && n.text);
+  if (!validNotices.length) {
     container.hidden = true;
     return;
   }
 
-  for (const notice of notices) {
-    if (!notice || !notice.text) continue;
+  // Limpia del almacenamiento los avisos que ya se hayan borrado de la Sheet
+  const activeIds = new Set(validNotices.map(getNoticeId));
+  const dismissed = getDismissedNotices();
+  let cleaned = false;
+  for (const id of dismissed) {
+    if (!activeIds.has(id)) {
+      dismissed.delete(id);
+      cleaned = true;
+    }
+  }
+  if (cleaned) saveDismissedNotices(dismissed);
 
-    const banner = document.createElement('div');
-    banner.className = `notice-banner is-${notice.type}`;
-    banner.setAttribute('role', 'alert');
+  const unread = [];
+  const read = [];
+  for (const notice of validNotices) {
+    if (dismissed.has(getNoticeId(notice))) {
+      read.push(notice);
+    } else {
+      unread.push(notice);
+    }
+  }
 
-    const iconEl = document.createElement('span');
-    iconEl.className = 'notice-icon';
-    iconEl.textContent = notice.type === 'urgente' ? '⚠️' : '📢';
-
-    const textEl = document.createElement('span');
-    textEl.className = 'notice-text';
-    textEl.textContent = notice.text;
-
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'notice-close';
-    closeBtn.type = 'button';
-    closeBtn.setAttribute('aria-label', 'Cerrar aviso');
-    closeBtn.textContent = '×';
-    closeBtn.addEventListener('click', () => {
-      banner.remove();
-      if (!container.children.length) {
-        container.hidden = true;
-      }
+  // 1. Avisos nuevos / sin cerrar
+  for (const notice of unread) {
+    const banner = createNoticeBanner(notice, () => {
+      dismissed.add(getNoticeId(notice));
+      saveDismissedNotices(dismissed);
+      renderNotices(validNotices);
     });
-
-    banner.append(iconEl, textEl, closeBtn);
     container.appendChild(banner);
   }
 
-  container.hidden = !container.children.length;
+  // 2. Desplegable discreto con los avisos ya cerrados
+  if (read.length) {
+    const details = document.createElement('details');
+    details.className = 'dismissed-notices';
+
+    const summary = document.createElement('summary');
+    summary.className = 'dismissed-notices-toggle';
+    summary.textContent = `🔔 Avisos leídos (${read.length})`;
+
+    const list = document.createElement('div');
+    list.className = 'dismissed-notices-list';
+    for (const notice of read) {
+      list.appendChild(createNoticeBanner(notice));
+    }
+
+    details.append(summary, list);
+    container.appendChild(details);
+  }
+
+  container.hidden = false;
 }
