@@ -942,3 +942,57 @@ html, body {
     padding: 10px 12px 14px;
   }
 }
+
+@media (max-width: 767px), (orientation: portrait) {
+  #home-spotlight .spotlight {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  #home-spotlight .spotlight-top {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  #home-spotlight .spotlight-label {
+    font-size: 0.65rem;
+    letter-spacing: 1.4px;
+  }
+
+  #home-spotlight .spotlight-date {
+    font-size: 0.76rem;
+  }
+
+  #home-spotlight .spotlight-items {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  #home-spotlight .spotlight-item {
+    padding: 5px 9px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  #home-spotlight .spotlight-item-title {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #home-spotlight .spotlight-item-time {
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  #home-spotlight .countdown {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  #home-spotlight .cd-box {
+    display: none;
+  }
+}

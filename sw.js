@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raices-v1.2.0';
+const CACHE_NAME = 'raices-v1.2.1';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
