@@ -1,7 +1,11 @@
 // @ts-check
 
 import { startConfetti, burstConfetti } from './confetti.js';
-import { renderResources } from './resources.js';
+import {
+  renderResources,
+  renderPairedMedia,
+  normalizeResourceCategory
+} from './resources.js';
 import {
   CATEGORIES,
   detectCategory,
@@ -18,10 +22,16 @@ const DISMISSED_NOTICES_KEY = 'raices_dismissed_notices';
 let allEvents = [];
 /** @type {string | null} */
 let activeTab = null;
+/** @type {'home' | 'formations' | 'videos'} */
+let activeRecursosView = 'home';
 /** @type {any} */
 let deferredPrompt = null;
 /** @type {import('./resources.js').ResourceItem[]} */
 let allResources = [];
+/** @type {any[]} */
+let allFormations = [];
+/** @type {import('./resources.js').ResourceItem[]} */
+let allMediaItems = [];
 
 // === 1. SERVICE WORKER + INSTALACIÓN PWA ===
 if ('serviceWorker' in navigator) {
@@ -55,14 +65,74 @@ function playEnterAnim(el) {
   el.classList.add('anim-enter');
 }
 
+/** @param {'home' | 'formations' | 'videos'} subView */
+function openRecursosSubView(subView) {
+  activeRecursosView = subView;
+
+  const homeEl = document.getElementById('recursos-home');
+  const formEl = document.getElementById('recursos-formations');
+  const videosEl = document.getElementById('recursos-videos');
+  const titleEl = document.getElementById('recursos-title');
+  const scrollEl = document.getElementById('recursos-scroll');
+
+  if (homeEl) homeEl.hidden = subView !== 'home';
+  if (formEl) formEl.hidden = subView !== 'formations';
+  if (videosEl) videosEl.hidden = subView !== 'videos';
+
+  if (titleEl) {
+    titleEl.textContent =
+      subView === 'formations'
+        ? 'FORMACIONES'
+        : subView === 'videos'
+          ? 'AUDIOS Y VÍDEOS'
+          : 'RECURSOS';
+  }
+
+  // Detiene cualquier reproducción activa al salir de la subvista de medios
+  if (subView !== 'videos') {
+    const videosRoot = document.getElementById('videos-root');
+    if (videosRoot) videosRoot.replaceChildren();
+  }
+
+  if (subView === 'formations') {
+    const root = document.getElementById('formations-root');
+    const api = /** @type {any} */ (window).FormationsView;
+    if (!api) {
+      if (root) root.innerHTML = '<p class="fm-empty">No se ha podido cargar el visor de formaciones.</p>';
+    } else if (!allFormations.length) {
+      if (root) root.innerHTML = '<p class="fm-empty">No hay datos en la pestaña Formaciones de la Sheet.</p>';
+    } else {
+      api.mount('#formations-root', allFormations);
+    }
+  } else if (subView === 'videos') {
+    renderPairedMedia('videos-root', allMediaItems);
+  } else {
+    renderResources('recursos-list', allResources);
+  }
+
+  if (scrollEl) scrollEl.scrollTop = 0;
+  playEnterAnim(document.querySelector('#view-recursos .container'));
+}
+
 /** @param {string} tab */
 function switchTab(tab) {
   if (tab === activeTab && allEvents.length) {
-    const scroller = tab === 'inicio'
-      ? document.querySelector('.landing-scroll')
-      : document.getElementById('agenda-scroll');
+    if (tab === 'recursos' && activeRecursosView !== 'home') {
+      openRecursosSubView('home');
+      return;
+    }
+    const scroller =
+      tab === 'inicio'
+        ? document.querySelector('.landing-scroll')
+        : tab === 'recursos'
+          ? document.getElementById('recursos-scroll')
+          : document.getElementById('agenda-scroll');
     scroller?.scrollTo({ top: 0, behavior: 'smooth' });
     return;
+  }
+
+  if (activeTab === 'recursos' && tab !== 'recursos' && activeRecursosView !== 'home') {
+    openRecursosSubView('home');
   }
 
   activeTab = tab;
@@ -89,10 +159,7 @@ function switchTab(tab) {
     viewInicio?.classList.remove('active');
     viewAgenda?.classList.remove('active');
     viewRecursos?.classList.add('active');
-    const scrollEl = document.getElementById('recursos-scroll');
-    if (scrollEl) scrollEl.scrollTop = 0;
-    playEnterAnim(document.querySelector('#view-recursos .container'));
-    renderResources('recursos-list', allResources);
+    openRecursosSubView('home');
     return;
   }
 
@@ -134,6 +201,18 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
   });
 });
 
+document.getElementById('btn-open-formations')?.addEventListener('click', () => {
+  openRecursosSubView('formations');
+});
+
+document.getElementById('btn-open-videos')?.addEventListener('click', () => {
+  openRecursosSubView('videos');
+});
+
+document.querySelectorAll('[data-recursos-back]').forEach(btn => {
+  btn.addEventListener('click', () => openRecursosSubView('home'));
+});
+
 // === 3. VALIDACIÓN DE CLAVE Y ARRANQUE ===
 /**
  * @param {string} key
@@ -173,6 +252,23 @@ async function tryLogin(key, isAuto = false) {
     }));
 
     allResources = data.resources || [];
+    allFormations = data.formaciones || data.formations || [];
+
+    const resourceMedia = allResources.filter(r => {
+      const cat = normalizeResourceCategory(r.category);
+      return cat === 'audio' || cat === 'video';
+    });
+
+    /** @type {import('./resources.js').ResourceItem[]} */
+    const legacyVideos = (data.videos || []).map((/** @type {any} */ v) => ({
+      category: 'video',
+      title: v.titulo || v.title || 'Actuación',
+      description: v.evento || v.description || '',
+      url: v.url || ''
+    }));
+
+    allMediaItems = resourceMedia.length ? resourceMedia : legacyVideos;
+
     renderNotices(data.notices);
 
     gate?.classList.add('hidden');
@@ -272,7 +368,6 @@ function renderNotices(notices) {
     return;
   }
 
-  // Limpia del almacenamiento los avisos que ya se hayan borrado de la Sheet
   const activeIds = new Set(validNotices.map(getNoticeId));
   const dismissed = getDismissedNotices();
   let cleaned = false;
@@ -294,7 +389,6 @@ function renderNotices(notices) {
     }
   }
 
-  // 1. Avisos nuevos / sin cerrar
   for (const notice of unread) {
     const banner = createNoticeBanner(notice, () => {
       dismissed.add(getNoticeId(notice));
@@ -304,7 +398,6 @@ function renderNotices(notices) {
     container.appendChild(banner);
   }
 
-  // 2. Desplegable discreto con los avisos ya cerrados
   if (read.length) {
     const details = document.createElement('details');
     details.className = 'dismissed-notices';

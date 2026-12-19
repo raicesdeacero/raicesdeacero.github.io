@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Raíces de Acero · Agenda Oficial</title>
 
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <meta name="theme-color" content="#120607" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Raíces de Acero" />
-  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png?v=3" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png?v=3" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/formations.css" />
 </head>
 <body>
   <!-- PANTALLA DE ACCESO -->
   <div id="auth-gate" class="auth-gate">
     <form id="auth-form" class="auth-card">
-      <img src="./assets/icon-512.png" alt="Raíces de Acero" class="auth-logo" />
+      <img src="./assets/icon-512.png?v=3" alt="Raíces de Acero" class="auth-logo" />
       <h1 class="auth-title">RAÍCES DE ACERO</h1>
       <p class="auth-sub">Acceso exclusivo para socios del grupo</p>
       <input
@@ -58,21 +59,21 @@
             <button id="install-btn" class="install-banner">📲 Instalar App de Raíces de Acero</button>
             <div id="home-spotlight"></div>
             <div class="calendar-sync">
-            <a
-              class="sync-btn"
-              href="https://calendar.google.com/calendar/r?cid=carnavalcarrion%40gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              📅 Añadir a Google Calendar
-            </a>
-            <a
-              class="sync-btn"
-              href="webcal://calendar.google.com/calendar/ical/carnavalcarrion%40gmail.com/public/basic.ics"
-            >
-              🍎 Añadir en iPhone / Otros
-            </a>
-          </div>
+              <a
+                class="sync-btn"
+                href="https://calendar.google.com/calendar/r?cid=carnavalcarrion%40gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                📅 Añadir a Google Calendar
+              </a>
+              <a
+                class="sync-btn"
+                href="webcal://calendar.google.com/calendar/ical/carnavalcarrion%40gmail.com/public/basic.ics"
+              >
+                🍎 Añadir en iPhone / Otros
+              </a>
+            </div>
           </div>
         </div>
 
@@ -93,13 +94,53 @@
         </div>
       </main>
     </section>
+
     <section id="view-recursos" class="view">
       <header class="page-header">
-        <h1>RECURSOS</h1>
+        <h1 id="recursos-title">RECURSOS</h1>
       </header>
       <main class="scroll-area" id="recursos-scroll">
         <div class="container">
-          <div id="recursos-list" class="resources-wrapper"></div>
+          <!-- Vista principal de Recursos -->
+          <div id="recursos-home">
+            <div class="recursos-shortcuts">
+              <button type="button" id="btn-open-formations" class="resource-shortcut-card">
+                <span class="shortcut-icon">📍</span>
+                <span class="shortcut-text">
+                  <strong>Formaciones de los bailes</strong>
+                  <small>Consulta tu sitio y quién va a tu lado</small>
+                </span>
+                <span class="shortcut-arrow">›</span>
+              </button>
+
+              <button type="button" id="btn-open-videos" class="resource-shortcut-card">
+                <span class="shortcut-icon">🎬</span>
+                <span class="shortcut-text">
+                  <strong>Audios y vídeos</strong>
+                  <small>Pistas y grabaciones enlazadas por baile</small>
+                </span>
+                <span class="shortcut-arrow">›</span>
+              </button>
+            </div>
+
+            <div id="recursos-list" class="resources-wrapper"></div>
+          </div>
+
+          <!-- Subvista: Formaciones -->
+          <div id="recursos-formations" hidden>
+            <button type="button" class="fm-btn fm-back-btn" data-recursos-back>
+              ← Volver a Recursos
+            </button>
+            <div id="formations-root"></div>
+          </div>
+
+          <!-- Subvista: Audios y Vídeos -->
+          <div id="recursos-videos" hidden>
+            <button type="button" class="fm-btn fm-back-btn" data-recursos-back>
+              ← Volver a Recursos
+            </button>
+            <div id="videos-root"></div>
+          </div>
         </div>
       </main>
     </section>
@@ -113,6 +154,7 @@
     <button class="nav-tab" data-tab="evento"><span class="tab-icon">🎭</span><span>Eventos</span></button>
   </nav>
 
+  <script src="./js/formations.js"></script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
