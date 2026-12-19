@@ -209,7 +209,11 @@ export function renderResources(containerId, resources) {
           <span class="resource-group-title">${group.title}</span>
           <span class="resource-accordion-meta">
             <span class="resource-count">${items.length}</span>
-            <span class="resource-chevron" aria-hidden="true">▾</span>
+            <span class="resource-chevron" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
           </span>
         </summary>
         <div class="resource-grid">${cardsHtml}</div>

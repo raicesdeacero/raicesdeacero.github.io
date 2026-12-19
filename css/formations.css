@@ -231,7 +231,41 @@
 }
 
 .fm-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 14px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(139, 19, 24, 0.55), rgba(28, 11, 13, 0.9));
+  border-color: rgba(200, 155, 84, 0.65);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.fm-back-btn .back-arrow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(200, 155, 84, 0.18);
+  color: #f2d99b;
+  transition: transform 0.18s ease;
+}
+
+.fm-back-btn:hover,
+.fm-back-btn:focus-visible {
+  background: linear-gradient(135deg, rgba(176, 27, 33, 0.8), rgba(45, 16, 20, 0.95));
+  border-color: #f2d99b;
+  color: #fff;
+  outline: none;
+}
+
+.fm-back-btn:hover .back-arrow-icon,
+.fm-back-btn:focus-visible .back-arrow-icon {
+  transform: translateX(-3px);
 }
 
 /* === AUDIOS Y VÍDEOS ENLAZADOS === */
